@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRIEF — 브리프 프로세스 점검 도구</title>
+<style>
+  :root{
+    --ink:#1B1E27;
+    --ink-soft:#4B4F5C;
+    --ink-faint:#8A8D99;
+    --bg:#F7F7F4;
+    --surface:#FFFFFF;
+    --surface-2:#EFEEE9;
+    --border:#DEDCD3;
+    --accent:#A9782E;
+    --accent-ink:#7A5A22;
+    --accent-soft:#F1E4C8;
+    --success:#3F7D58;
+    --success-soft:#E1EEE4;
+    --danger:#A34438;
+    --danger-soft:#F4E2DE;
+    --rail-bg:#1E2233;
+    --rail-bg-2:#262B41;
+    --rail-text:#EDEEF3;
+    --rail-text-dim:#9AA0BE;
+    --rail-line:#3A3F5C;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px -12px rgba(20,20,30,.18);
+    --font-display: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    --font-kr: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#ECEAE2;
+      --ink-soft:#B7B9C4;
+      --ink-faint:#6E7285;
+      --bg:#14161F;
+      --surface:#1B1E2B;
+      --surface-2:#232739;
+      --border:#333850;
+      --accent:#D9A857;
+      --accent-ink:#F3D9A4;
+      --accent-soft:#3A2F17;
+      --success:#5FAE7C;
+      --success-soft:#1E2E23;
+      --danger:#D97A6C;
+      --danger-soft:#3A211E;
+      --rail-bg:#10121C;
+      --rail-bg-2:#171A29;
+      --rail-line:#272B42;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -14px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#ECEAE2; --ink-soft:#B7B9C4; --ink-faint:#6E7285;
+    --bg:#14161F; --surface:#1B1E2B; --surface-2:#232739; --border:#333850;
+    --accent:#D9A857; --accent-ink:#F3D9A4; --accent-soft:#3A2F17;
+    --success:#5FAE7C; --success-soft:#1E2E23; --danger:#D97A6C; --danger-soft:#3A211E;
+    --rail-bg:#10121C; --rail-bg-2:#171A29; --rail-line:#272B42;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -14px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"]{
+    --ink:#1B1E27; --ink-soft:#4B4F5C; --ink-faint:#8A8D99;
+    --bg:#F7F7F4; --surface:#FFFFFF; --surface-2:#EFEEE9; --border:#DEDCD3;
+    --accent:#A9782E; --accent-ink:#7A5A22; --accent-soft:#F1E4C8;
+    --success:#3F7D58; --success-soft:#E1EEE4; --danger:#A34438; --danger-soft:#F4E2DE;
+    --rail-bg:#1E2233; --rail-bg-2:#262B41; --rail-line:#3A3F5C;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px -12px rgba(20,20,30,.18);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-kr);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent-ink);
+  }
+  h1,h2,h3{ font-family:var(--font-display); text-wrap:balance; margin:0; }
+
+  /* ---------- app shell ---------- */
+  .app{
+    display:grid;
+    grid-template-columns: 264px 1fr;
+    min-height:100vh;
+  }
+  @media (max-width: 880px){
+    .app{ grid-template-columns: 1fr; }
+    .rail{ display:none; }
+    .mrail{ display:flex; }
+  }
+
+  /* ---------- rail (desktop) ---------- */
+  .rail{
+    background:var(--rail-bg);
+    color:var(--rail-text);
+    padding:28px 20px 24px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  .rail-brand{ display:flex; flex-direction:column; gap:4px; padding-bottom:4px; border-bottom:1px solid var(--rail-line); }
+  .rail-brand .mark{ font-family:var(--font-display); font-size:22px; letter-spacing:.02em; }
+  .rail-brand .mark b{ color:var(--accent); font-style:italic; }
+  .rail-brand .sub{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; color:var(--rail-text-dim); text-transform:uppercase; }
+
+  .rail-progress{ display:flex; flex-direction:column; gap:6px; }
+  .rail-progress-top{ display:flex; justify-content:space-between; align-items:baseline; font-family:var(--font-mono); font-size:11px; color:var(--rail-text-dim); }
+  .rail-progress-top b{ color:var(--rail-text); font-size:13px; font-variant-numeric:tabular-nums; }
+  .rail-bar{ height:4px; border-radius:2px; background:var(--rail-bg-2); overflow:hidden; }
+  .rail-bar > i{ display:block; height:100%; background:var(--accent); border-radius:2px; transition:width .3s ease; }
+
+  .rail-steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; position:relative; }
+  .rail-steps li{ position:relative; padding-left:26px; padding-bottom:20px; }
+  .rail-steps li:last-child{ padding-bottom:0; }
+  .rail-steps li::before{ /* connecting line */
+    content:""; position:absolute; left:6px; top:18px; bottom:-2px; width:1px; background:var(--rail-line);
+  }
+  .rail-steps li:last-child::before{ display:none; }
+  .step-btn{
+    all:unset; cursor:pointer; display:flex; align-items:flex-start; gap:10px; width:100%;
+  }
+  .step-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+  .dot{
+    position:absolute; left:0; top:2px; width:13px; height:13px; border-radius:50%;
+    border:1.5px solid var(--rail-text-dim); background:var(--rail-bg); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .dot.partial{ border-color:var(--accent); background:conic-gradient(var(--accent) var(--pct,50%), transparent 0); }
+  .dot.done{ border-color:var(--accent); background:var(--accent); }
+  .dot.done::after{ content:"✓"; font-size:9px; color:var(--rail-bg); font-weight:700; }
+  .step-label{ display:flex; flex-direction:column; gap:2px; }
+  .step-tag{ font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; color:var(--rail-text-dim); text-transform:uppercase; }
+  .step-name{ font-size:13.5px; color:var(--rail-text-dim); }
+  li.active .step-name{ color:var(--rail-text); font-weight:600; }
+  li.active .step-tag{ color:var(--accent); }
+  li.active .dot{ box-shadow:0 0 0 3px rgba(217,168,87,.18); }
+
+  /* ---------- mobile stepper ---------- */
+  .mrail{
+    display:none; position:sticky; top:0; z-index:5; background:var(--rail-bg);
+    padding:12px 14px; gap:10px; align-items:center;
+  }
+  .mrail select{
+    flex:1; background:var(--rail-bg-2); color:var(--rail-text); border:1px solid var(--rail-line);
+    border-radius:8px; padding:9px 10px; font-family:var(--font-kr); font-size:13.5px;
+  }
+  .mrail .mpct{ font-family:var(--font-mono); font-size:12px; color:var(--accent); font-variant-numeric:tabular-nums; }
+
+  /* ---------- main ---------- */
+  main{ padding:48px 40px 90px; max-width:760px; margin:0 auto; width:100%; }
+  @media (max-width:600px){ main{ padding:28px 18px 70px; } }
+
+  .stage-head{ margin-bottom:32px; }
+  .stage-head .eyebrow{ margin-bottom:10px; display:block; }
+  .stage-head h2{ font-size:30px; font-weight:400; }
+  .stage-head .subtitle{ margin-top:10px; color:var(--ink-soft); font-size:15px; max-width:56ch; }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:22px 24px; margin-bottom:18px; box-shadow:var(--shadow);
+  }
+  .card h3{ font-size:16px; font-weight:700; font-family:var(--font-kr); margin-bottom:4px; }
+  .card .card-hint{ color:var(--ink-faint); font-size:12.5px; margin-bottom:16px; }
+
+  .field{ margin-bottom:16px; }
+  .field:last-child{ margin-bottom:0; }
+  .field label{ display:block; font-size:13.5px; color:var(--ink-soft); margin-bottom:6px; line-height:1.5; }
+  .field textarea, .field input[type=text]{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;
+    padding:10px 12px; font-family:var(--font-kr); font-size:14px; color:var(--ink); resize:vertical;
+  }
+  .field textarea{ min-height:64px; }
+  .field textarea:focus, .field input:focus{ outline:2px solid var(--accent); outline-offset:1px; background:var(--surface); }
+
+  .check-row{
+    display:flex; align-items:flex-start; gap:10px; padding:8px 2px; border-bottom:1px solid var(--border);
+    cursor:pointer;
+  }
+  .check-row:last-child{ border-bottom:none; }
+  .check-row input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .box{
+    flex-shrink:0; width:17px; height:17px; margin-top:2px; border-radius:4px; border:1.5px solid var(--ink-faint);
+    display:flex; align-items:center; justify-content:center; background:var(--surface-2);
+  }
+  .check-row input:checked + .box{ background:var(--success); border-color:var(--success); }
+  .check-row input:checked + .box::after{ content:"✓"; font-size:11px; color:#fff; font-weight:700; }
+  .check-row input:focus-visible + .box{ outline:2px solid var(--accent); outline-offset:2px; }
+  .check-text{ font-size:14px; color:var(--ink); }
+  .check-row input:checked ~ .check-text{ color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--border); }
+
+  .note{
+    background:var(--accent-soft); border:1px solid transparent; border-radius:10px; padding:16px 20px; margin-bottom:18px;
+  }
+  .note .eyebrow{ margin-bottom:6px; display:block; }
+  .note p{ margin:0; font-size:13.5px; color:var(--ink); line-height:1.7; }
+  .note p + p{ margin-top:8px; }
+
+  .quote{
+    font-family:var(--font-display); font-style:italic; font-size:19px; line-height:1.6; color:var(--ink);
+    border-left:2px solid var(--accent); padding-left:18px; margin:20px 0;
+  }
+  .quote cite{ display:block; font-family:var(--font-mono); font-style:normal; font-size:11px; color:var(--ink-faint); margin-top:8px; letter-spacing:.04em;}
+
+  /* ---------- intro ---------- */
+  .flowline{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:20px 0 26px; }
+  .flowchip{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.02em; padding:7px 11px; border-radius:999px;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--ink-soft);
+  }
+  .flowarrow{ color:var(--ink-faint); font-size:13px; }
+
+  .meta-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:22px; }
+  @media (max-width:560px){ .meta-grid{ grid-template-columns:repeat(2,1fr);} }
+  .meta-cell{ background:var(--surface); padding:14px 12px; }
+  .meta-cell .k{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; }
+  .meta-cell .v{ font-size:14px; margin-top:4px; font-weight:600; }
+
+  .compare{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0; }
+  @media (max-width:560px){ .compare{ grid-template-columns:1fr; } }
+  .compare .cbox{ border:1px solid var(--border); border-radius:10px; padding:16px 18px; background:var(--surface); }
+  .compare .cbox h4{ font-family:var(--font-display); font-size:15px; margin:0 0 8px; font-style:italic; }
+  .compare .cbox.brief{ opacity:.75; }
+  .compare .cbox.vrief{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .compare ul{ margin:0; padding-left:18px; font-size:13px; color:var(--ink-soft); }
+  .compare li{ margin-bottom:4px; }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    font-family:var(--font-kr); font-size:13.5px; font-weight:600; border-radius:8px; padding:10px 18px;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink); cursor:pointer;
+  }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#1B1408; }
+  .btn.ghost{ background:transparent; }
+  .btn.danger{ color:var(--danger); }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; }
+
+  .stepnav{ display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:12px; }
+  .stepnav .spacer{ flex:1; }
+
+  .topbar{ display:flex; justify-content:flex-end; gap:10px; margin-bottom:6px; }
+
+  /* ---------- summary ---------- */
+  .ring-row{ display:flex; align-items:center; gap:18px; margin-bottom:22px; }
+  .ring{ width:64px; height:64px; border-radius:50%; flex-shrink:0;
+    background:conic-gradient(var(--accent) calc(var(--p,0)*1%), var(--surface-2) 0);
+    display:flex; align-items:center; justify-content:center; }
+  .ring .hole{ width:48px; height:48px; border-radius:50%; background:var(--surface); display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:13px; font-variant-numeric:tabular-nums; }
+  .stagebars{ display:flex; flex-direction:column; gap:6px; }
+  .stagebar-row{ display:flex; align-items:center; gap:10px; }
+  .stagebar-row .lbl{ width:150px; font-size:12.5px; color:var(--ink-soft); flex-shrink:0; }
+  .stagebar-track{ flex:1; height:6px; border-radius:3px; background:var(--surface-2); overflow:hidden; }
+  .stagebar-track > i{ display:block; height:100%; background:var(--accent); }
+  .stagebar-row .pctnum{ width:36px; text-align:right; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+
+  .doc{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow);
+    padding:0; overflow:hidden; margin-bottom:18px;
+  }
+  .doc-head{ padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:var(--surface-2); }
+  .doc-head span{ font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; color:var(--ink-faint); text-transform:uppercase; }
+  .doc pre{
+    margin:0; padding:20px 22px; white-space:pre-wrap; word-break:break-word;
+    font-family:var(--font-mono); font-size:12.5px; line-height:1.8; color:var(--ink); max-height:480px; overflow:auto;
+  }
+
+  .principles{ display:flex; flex-direction:column; gap:10px; }
+  .principle{ display:flex; gap:14px; border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:var(--surface); }
+  .principle .num{ font-family:var(--font-display); font-style:italic; font-size:20px; color:var(--accent); flex-shrink:0; width:26px; }
+  .principle .txt b{ display:block; font-size:13.5px; margin-bottom:2px; }
+  .principle .txt span{ font-size:12.5px; color:var(--ink-soft); }
+
+  .missing-list{ font-size:13px; color:var(--danger); display:flex; flex-direction:column; gap:4px; }
+
+  .footer-note{ text-align:center; font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); margin-top:40px; letter-spacing:.03em; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="rail" id="rail">
+    <div class="rail-brand">
+      <div class="mark">V<b>rief</b></div>
+      <div class="sub">Brief Process Checker</div>
+    </div>
+    <div class="rail-progress">
+      <div class="rail-progress-top"><span>전체 진행률</span><b id="railPct">0%</b></div>
+      <div class="rail-bar"><i id="railBar" style="width:0%"></i></div>
+    </div>
+    <ul class="rail-steps" id="railSteps"></ul>
+  </nav>
+
+  <div class="mrail">
+    <select id="mSelect"></select>
+    <span class="mpct" id="mPct">0%</span>
+  </div>
+
+  <main>
+    <div class="topbar">
+      <button class="btn ghost" id="resetBtn" type="button">초기화</button>
+    </div>
+    <div id="stageRoot"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STAGES = [
+    { id:'intro', num:'00', tag:'START', navLabel:'시작하기', kind:'intro' },
+
+    { id:'rfp', num:'01', tag:'STAGE 0', navLabel:'RFP 확인',
+      title:'RFP 확인', subtitle:'클라이언트의 요청을 받았습니다. 파워포인트를 열기 전에, 먼저 정리합니다.',
+      blocks:[
+        { type:'text', title:'Request', hint:'클라이언트가 던진 과제를 있는 그대로 받아 적습니다.', items:[
+          { id:'rfp_project', label:'과제 / 프로젝트명', placeholder:'예: OO 브랜드 신제품 런칭 캠페인' },
+          { id:'rfp_reason', label:'클라이언트가 이 일을 하려는 이유는? 진짜 고민은?' },
+          { id:'rfp_request', label:'구체적인 요청 사항과 반드시 포함되어야 하는 것' },
+          { id:'rfp_forbidden', label:'절대 하면 안 되는 것은? 정말 하면 안 되는가?' }
+        ]}
+      ]
+    },
+
+    { id:'chat', num:'02', tag:'STAGE 0.5', navLabel:'수다모드 → 진지모드',
+      title:'수다모드 → 진지모드', subtitle:'RFP를 바탕으로 가볍게 수다를 떨어보세요. 경험, 사례, 아이디어를 자유롭게 — 단, 아직 아무것도 결정된 것이 아닙니다.',
+      blocks:[
+        { type:'text', title:'수다모드 메모', hint:'자유롭게 떠오르는 경험·사례·아이디어를 적어보세요.', items:[
+          { id:'chat_notes', label:'수다 내용', rows:5 }
+        ]},
+        { type:'checklist', title:'진지모드 전환 체크', hint:"Why? — 살인마가 되어야 합니다.", items:[
+          { id:'chat_why', label:'왜 이 프로젝트를 하는 거지?' },
+          { id:'chat_problem', label:'그게 정말 문제일까?' },
+          { id:'chat_answer', label:'그게 정말 답일까?' },
+          { id:'chat_dig', label:"‘Why?’를 끝까지 파고들었는가" }
+        ]}
+      ]
+    },
+
+    { id:'step1', num:'03', tag:'STEP 1', navLabel:'Step 1. 조사 분석',
+      title:'조사 분석', subtitle:'우리는 누구이고 상황은 어떠한가 — 진짜 문제는 무엇인가.',
+      blocks:[
+        { type:'text', title:'Information', items:[
+          { id:'s1_self', label:'나는 누구인가? (제품/브랜드 현황, 강점, 약점)' },
+          { id:'s1_competition', label:'경쟁 상황은 어떠한가? (품질, 가격, 인지, 포지셔닝)' },
+          { id:'s1_consumer', label:'소비자 상황은 어떠한가? (타겟, 특성, 소비 행태)' },
+          { id:'s1_reference', label:'참고할 만한 사례는 무엇인가?' }
+        ]},
+        { type:'text', title:'Hypothesis', hint:'프로젝트에 대한 정의와 가설 설정', items:[
+          { id:'s1_problem', label:'클라이언트의 고민은 정말 문제인가?' },
+          { id:'s1_bigidea', label:'문제를 해결하기 위한 초기 빅 아이디어는?' },
+          { id:'s1_confirm', label:'타겟으로부터 확인하고 싶은 것은?' }
+        ]},
+        { type:'checklist', title:'핵심 질문 체크', items:[
+          { id:'s1_q1', label:'클라이언트가 말하는 문제가 진짜 문제인가?' },
+          { id:'s1_q2', label:'시장 상황은 어떻게 변하고 있는가?' },
+          { id:'s1_q3', label:'경쟁사는 무엇을 하고 있는가?' },
+          { id:'s1_q4', label:'소비자는 실제로 어떻게 행동하는가?' },
+          { id:'s1_q5', label:'우리가 가진 자산(강점)은 무엇인가?' }
+        ]},
+        { type:'note', title:'AI 활용', body:[
+          '데이터 수집, 경쟁사 분석, 트렌드 파악 → AI가 정보를 모읍니다.',
+          '기획자는 끝까지 “이게 진짜 문제인가?”를 묻습니다.'
+        ]}
+      ]
+    },
+
+    { id:'step2', num:'04', tag:'STEP 2', navLabel:'Step 2. 가설 검증',
+      title:'가설 검증', subtitle:'나의 생각에 대한 검증과 제안의 출발점.',
+      blocks:[
+        { type:'text', title:'Problem Solving', items:[
+          { id:'s2_verified', label:'우리의 가설에서 검증된 것은 무엇인가?' },
+          { id:'s2_redefine', label:'클라이언트의 고민을 재정의한다면?' },
+          { id:'s2_pov', label:'우리의 차별화된 관점은 무엇인가?' },
+          { id:'s2_upgrade', label:'아이디어를 업그레이드할 수 있는 것은?' }
+        ]},
+        { type:'text', title:'메시지 전략', hint:'전략이 완성된 후 메시지를 만드는 것이 아니라, 메시지를 통해 전략을 검증합니다.', items:[
+          { id:'s2_insight', label:'조사를 통해 확인된 인사이트는 무엇인가?' },
+          { id:'s2_whattosay', label:'타겟에게 무엇을 이야기하려 하는가? (What to say)' },
+          { id:'s2_rtb', label:'메시지를 믿게 할 수 있는 근거는? (RTB / Support)' },
+          { id:'s2_tone', label:'어떤 Tone & Manner로 말할 것인가?' },
+          { id:'s2_behavior', label:'소비자에게 기대하는 행동 변화는?' }
+        ]},
+        { type:'checklist', title:'핵심 질문 체크', items:[
+          { id:'s2_q1', label:'세운 가설 중 데이터로 확인된 것은?' },
+          { id:'s2_q2', label:'틀린 가설은 왜 틀렸는가?' },
+          { id:'s2_q3', label:'경쟁사와 다른 우리만의 관점은?' },
+          { id:'s2_q4', label:'소비자가 정말 원하는 것은 무엇인가?' },
+          { id:'s2_q5', label:'한 줄로 핵심 메시지를 말할 수 있는가?' }
+        ]},
+        { type:'note', title:'AI 활용', body:[
+          'A/B 테스트 시뮬레이션, 패턴 발견, 소비자 데이터 분석은 AI가 돕습니다.',
+          '기획자는 “이 방향이 맞는가?”를 결정합니다.'
+        ]}
+      ]
+    },
+
+    { id:'step3', num:'05', tag:'STEP 3', navLabel:'Step 3. 전략 수립',
+      title:'전략 수립', subtitle:'검증된 전략을 실행 가능한 계획으로.',
+      blocks:[
+        { type:'text', title:'화두', items:[
+          { id:'s3_focus', label:'클라이언트의 관심을 집중시킬 화두는 무엇인가?' },
+          { id:'s3_format', label:'경쟁 대행사의 제안을 머릿속에서 포맷할 수 있는 것은?' }
+        ]},
+        { type:'text', title:'문제 정의 & Proposal', items:[
+          { id:'s3_redefine', label:'문제의 재정의 — 우리의 정의는 얼마나 혁신적이고 참신한가?' },
+          { id:'s3_reason', label:'그 이유는? 근거는? 클라이언트가 몰랐던 것은?' },
+          { id:'s3_diff', label:'경쟁 대행사와 차별화할 수 있는 제안은?' },
+          { id:'s3_verify', label:'클라이언트를 그렇게 믿게 하는 것은? (검증)' }
+        ]},
+        { type:'text', title:'핵심 전략 & 실행', items:[
+          { id:'s3_message', label:'핵심 메시지는? 소비자 언어로 표현한다면?' },
+          { id:'s3_behavior', label:'타겟을 어떻게 생각하게 하고 행동하게 하는가?' },
+          { id:'s3_content', label:'소재 구성, 참여 아이디어, 확산 전략' },
+          { id:'s3_plan', label:'타겟, 매체, 스케줄, 예산' }
+        ]},
+        { type:'checklist', title:'핵심 산출물 체크', items:[
+          { id:'s3_o1', label:'차별화 전략 — 경쟁사가 할 수 없는 우리만의 방법' },
+          { id:'s3_o2', label:'핵심 메시지 — 한 문장으로 소비자를 움직이는 말' },
+          { id:'s3_o3', label:'실행 계획 — 누가, 언제, 어떻게' },
+          { id:'s3_o4', label:'성과 기준 — 어떻게 측정하고 평가할 것인가' }
+        ]},
+        { type:'note', title:'AI 활용', body:[
+          '다양한 시나리오 시뮬레이션, 실행 계획 최적화, 성과 예측은 AI가 돕습니다.',
+          '결국 인간의 선택이 훌륭한 전략과 크리에이티브를 완성합니다.'
+        ]}
+      ]
+    },
+
+    { id:'proposal', num:'06', tag:'제안서', navLabel:'제안서 구성 점검',
+      title:'제안서 구성 점검', subtitle:'도입 — 정의 — 근거 — 전략 — 전개. Vrief를 다 완성했다면, 제안서는 이미 쓰여 있습니다.',
+      blocks:[
+        { type:'checklist', title:'도입', items:[
+          { id:'p_intro1', label:'클라이언트의 관심을 집중시킬 화두를 담았는가?' },
+          { id:'p_intro2', label:'경쟁자의 논리를 무너뜨릴 핵심 주제를 담았는가?' }
+        ]},
+        { type:'checklist', title:'정의', items:[
+          { id:'p_def1', label:'무엇이 문제인지 명확히 정의했는가?' },
+          { id:'p_def2', label:'우리의 정의가 얼마나 혁신적인지 설명했는가?' },
+          { id:'p_def3', label:'클라이언트의 고민보다 더 깊은 진짜 고민을 짚었는가?' }
+        ]},
+        { type:'checklist', title:'근거', items:[
+          { id:'p_reason1', label:'그 이유와 근거를 제시했는가?' },
+          { id:'p_reason2', label:'절대 가지 말아야 할 길을 짚었는가?' },
+          { id:'p_reason3', label:'경쟁 대행사와 차별화되는 지점을 밝혔는가?' }
+        ]},
+        { type:'checklist', title:'전략', items:[
+          { id:'p_strat1', label:'전략의 출발점을 설명했는가?' },
+          { id:'p_strat2', label:'핵심 메시지를 소비자 언어로 표현했는가?' },
+          { id:'p_strat3', label:'타겟의 행동 변화를 제시했는가?' }
+        ]},
+        { type:'checklist', title:'전개', items:[
+          { id:'p_dev1', label:'소재 구성을 담았는가?' },
+          { id:'p_dev2', label:'참여 아이디어를 담았는가?' },
+          { id:'p_dev3', label:'확산 전략을 담았는가?' },
+          { id:'p_dev4', label:'타겟·매체·스케줄·예산을 담았는가?' }
+        ]}
+      ]
+    },
+
+    { id:'summary', num:'07', tag:'DONE', navLabel:'최종 Vrief 요약', kind:'summary',
+      title:'최종 Vrief 요약', subtitle:'한 장 Vrief 완성 — 채운 내용이 곧 제안서의 뼈대입니다.'
+    }
+  ];
+
+  var FILLABLE_STAGE_IDS = ['rfp','chat','step1','step2','step3','proposal'];
+
+  var PRINCIPLES = [
+    { n:'I', t:'처음부터 파워포인트를 열지 마세요', d:'Vrief 질문에 답하면 그것이 제안서의 시나리오입니다.' },
+    { n:'II', t:'나열보다 정리와 합의가 중요합니다', d:'혼자 쓰는 문서가 아닙니다.' },
+    { n:'III', t:'정답이 아니라 탁월한 답을 찾는 것입니다', d:'브리프 자체가 차별화의 시작입니다.' },
+    { n:'IV', t:'언제든지 다시 쓰일 수 있습니다', d:'클라이언트가 말하는 것이 진짜 문제가 아닐 수 있습니다.' },
+    { n:'V', t:'제안서 전체가 하나의 스토리여야 합니다', d:'스토리 한 토막 넣는다고 스토리텔링이 아닙니다.' }
+  ];
+
+  var STORE_KEY = 'vrief_process_checker_v1';
+  var state = {};
+  var current = 'intro';
+
+  try{
+    var saved = localStorage.getItem(STORE_KEY);
+    if(saved) state = JSON.parse(saved) || {};
+  }catch(e){ state = {}; }
+
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function byId(id){ return STAGES.filter(function(s){return s.id===id;})[0]; }
+
+  function itemsOf(stage){
+    var out = [];
+    (stage.blocks||[]).forEach(function(b){
+      if(b.type==='text') b.items.forEach(function(it){ out.push({id:it.id, type:'text', label:it.label}); });
+      if(b.type==='checklist') b.items.forEach(function(it){ out.push({id:it.id, type:'check', label:it.label}); });
+    });
+    return out;
+  }
+
+  function stageProgress(stage){
+    var items = itemsOf(stage);
+    if(!items.length) return null;
+    var filled = 0;
+    items.forEach(function(it){
+      var v = state[it.id];
+      if(it.type==='text'){ if(v && String(v).trim().length>0) filled++; }
+      else { if(v===true) filled++; }
+    });
+    return { filled: filled, total: items.length, pct: Math.round(filled/items.length*100) };
+  }
+
+  function overallProgress(){
+    var filled=0, total=0;
+    FILLABLE_STAGE_IDS.forEach(function(id){
+      var p = stageProgress(byId(id));
+      if(p){ filled += p.filled; total += p.total; }
+    });
+    return total ? Math.round(filled/total*100) : 0;
+  }
+
+  /* ---------------- render: rail ---------------- */
+  function renderRail(){
+    var ul = document.getElementById('railSteps');
+    ul.innerHTML = '';
+    STAGES.forEach(function(stage){
+      var li = document.createElement('li');
+      if(stage.id===current) li.className='active';
+      var p = stageProgress(stage);
+      var dotClass = 'dot';
+      if(p){
+        if(p.pct===0) dotClass += '';
+        else if(p.pct>=100) dotClass += ' done';
+        else dotClass += ' partial';
+      } else if(stage.id==='summary'){
+        var op = overallProgress();
+        dotClass += op>=100 ? ' done' : (op>0 ? ' partial' : '');
+      }
+      var btn = document.createElement('button');
+      btn.className = 'step-btn';
+      btn.type = 'button';
+      btn.setAttribute('aria-current', stage.id===current ? 'step' : 'false');
+      btn.innerHTML =
+        '<span class="'+dotClass+'" style="--pct:'+(p?p.pct:0)+'%"></span>' +
+        '<span class="step-label"><span class="step-tag">'+stage.tag+'</span>' +
+        '<span class="step-name">'+stage.navLabel+'</span></span>';
+      btn.addEventListener('click', function(){ goTo(stage.id); });
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+
+    var op = overallProgress();
+    document.getElementById('railPct').textContent = op+'%';
+    document.getElementById('railBar').style.width = op+'%';
+
+    var msel = document.getElementById('mSelect');
+    msel.innerHTML = '';
+    STAGES.forEach(function(stage){
+      var opt = document.createElement('option');
+      opt.value = stage.id;
+      opt.textContent = stage.num+' · '+stage.navLabel;
+      if(stage.id===current) opt.selected = true;
+      msel.appendChild(opt);
+    });
+    document.getElementById('mPct').textContent = op+'%';
+  }
+
+  /* ---------------- render: fields ---------------- */
+  function makeTextBlock(block){
+    var card = document.createElement('div');
+    card.className = 'card';
+    var h = document.createElement('h3'); h.textContent = block.title; card.appendChild(h);
+    if(block.hint){ var hint = document.createElement('div'); hint.className='card-hint'; hint.textContent=block.hint; card.appendChild(hint); }
+    block.items.forEach(function(it){
+      var field = document.createElement('div'); field.className='field';
+      var label = document.createElement('label'); label.setAttribute('for', it.id); label.textContent = it.label;
+      field.appendChild(label);
+      var ta = document.createElement('textarea');
+      ta.id = it.id; ta.rows = it.rows || 3;
+      ta.placeholder = it.placeholder || '답을 적어보세요…';
+      ta.value = state[it.id] || '';
+      ta.addEventListener('input', function(){
+        state[it.id] = ta.value; save(); renderRail();
+      });
+      field.appendChild(ta);
+      card.appendChild(field);
+    });
+    return card;
+  }
+
+  function makeChecklistBlock(block){
+    var card = document.createElement('div');
+    card.className = 'card';
+    var h = document.createElement('h3'); h.textContent = block.title; card.appendChild(h);
+    if(block.hint){ var hint = document.createElement('div'); hint.className='card-hint'; hint.textContent=block.hint; card.appendChild(hint); }
+    block.items.forEach(function(it){
+      var row = document.createElement('label'); row.className = 'check-row';
+      var input = document.createElement('input');
+      input.type = 'checkbox'; input.id = it.id;
+      input.checked = !!state[it.id];
+      input.addEventListener('change', function(){
+        state[it.id] = input.checked; save(); renderRail();
+      });
+      var box = document.createElement('span'); box.className='box';
+      var txt = document.createElement('span'); txt.className='check-text'; txt.textContent = it.label;
+      row.appendChild(input); row.appendChild(box); row.appendChild(txt);
+      card.appendChild(row);
+    });
+    return card;
+  }
+
+  function makeNoteBlock(block){
+    var note = document.createElement('div'); note.className='note';
+    var eyebrow = document.createElement('span'); eyebrow.className='eyebrow'; eyebrow.textContent = block.title;
+    note.appendChild(eyebrow);
+    block.body.forEach(function(line){ var p=document.createElement('p'); p.textContent=line; note.appendChild(p); });
+    return note;
+  }
+
+  function renderStageHeader(stage, root){
+    var head = document.createElement('div'); head.className='stage-head';
+    var eyebrow = document.createElement('span'); eyebrow.className='eyebrow'; eyebrow.textContent = stage.tag+' · '+stage.num;
+    var h2 = document.createElement('h2'); h2.textContent = stage.title;
+    var sub = document.createElement('div'); sub.className='subtitle'; sub.textContent = stage.subtitle;
+    head.appendChild(eyebrow); head.appendChild(h2); head.appendChild(sub);
+    root.appendChild(head);
+  }
+
+  function renderStepNav(stage, root){
+    var idx = STAGES.indexOf(stage);
+    var wrap = document.createElement('div'); wrap.className='stepnav';
+    var prevBtn = document.createElement('button'); prevBtn.className='btn ghost'; prevBtn.type='button'; prevBtn.textContent='← 이전';
+    prevBtn.disabled = idx===0;
+    prevBtn.addEventListener('click', function(){ if(idx>0) goTo(STAGES[idx-1].id); });
+    var spacer = document.createElement('span'); spacer.className='spacer';
+    var nextBtn = document.createElement('button'); nextBtn.className='btn primary'; nextBtn.type='button';
+    nextBtn.textContent = idx===STAGES.length-1 ? '완료' : '다음 →';
+    nextBtn.addEventListener('click', function(){ if(idx<STAGES.length-1) goTo(STAGES[idx+1].id); });
+    wrap.appendChild(prevBtn); wrap.appendChild(spacer); wrap.appendChild(nextBtn);
+    root.appendChild(wrap);
+  }
+
+  /* ---------------- render: intro ---------------- */
+  function renderIntro(root){
+    var head = document.createElement('div'); head.className='stage-head';
+    head.innerHTML =
+      '<span class="eyebrow">MAD LEAGUE · VRIEF WORKSHOP</span>' +
+      '<h2 style="font-size:38px;">브리프 프로세스,<br>순서대로 점검하고 테스트합니다</h2>' +
+      '<div class="subtitle">Vrief = Victory + Brief, 승리하는 브리프. RFP를 받은 순간부터 제안서가 완성되기까지, 이 문서의 브리프 프로세스를 단계별로 직접 채워보며 점검하는 도구입니다.</div>';
+    root.appendChild(head);
+
+    var flow = document.createElement('div'); flow.className='flowline';
+    ['RFP','수다모드','진지모드','Step 1. 조사 분석','Step 2. 가설 검증','Step 3. 전략 수립','제안서'].forEach(function(label, i, arr){
+      var chip = document.createElement('span'); chip.className='flowchip'; chip.textContent = label;
+      flow.appendChild(chip);
+      if(i<arr.length-1){ var ar=document.createElement('span'); ar.className='flowarrow'; ar.textContent='→'; flow.appendChild(ar); }
+    });
+    root.appendChild(flow);
+
+    var q = document.createElement('div'); q.className='quote';
+    q.innerHTML = '처음부터 파워포인트를 열지 마세요.<br>질문에 답을 충실히 하다 보면 그것 자체가 제안서의 시나리오가 된다.<cite>— Ten:One™</cite>';
+    root.appendChild(q);
+
+    var card = document.createElement('div'); card.className='card';
+    card.innerHTML = '<h3>Brief vs. Vrief</h3><div class="card-hint">단계별로 선형적으로 진행하는 Brief와, 동시에 입체적으로 진행하는 Vrief.</div>';
+    var cmp = document.createElement('div'); cmp.className='compare';
+    cmp.innerHTML =
+      '<div class="cbox brief"><h4>Brief</h4><ul>' +
+        '<li>간결한 문서, 보고서</li><li>정보를 축약 요약하여 전달</li><li>특정 과제에 국한</li>' +
+        '<li>한 번 작성 후 고정</li><li>개인 또는 소수가 작성</li></ul></div>' +
+      '<div class="cbox vrief"><h4>Vrief</h4><ul>' +
+        '<li>함께 일하는 프로토콜</li><li>사고 과정 자체가 시나리오</li><li>업무 전반에 적용 가능</li>' +
+        '<li>실시간 업데이트, 살아 있는 문서</li><li>팀 전체가 동시에 참여</li></ul></div>';
+    card.appendChild(cmp);
+    root.appendChild(card);
+
+    var meta = document.createElement('div'); meta.className='meta-grid';
+    [['소요 시간','총 60분'],['팀 구성','팀당 3~4명'],['도구','AI 도구 사용 가능'],['결과물','Vrief Step 3']].forEach(function(m){
+      var cell = document.createElement('div'); cell.className='meta-cell';
+      cell.innerHTML = '<div class="k">'+m[0]+'</div><div class="v">'+m[1]+'</div>';
+      meta.appendChild(cell);
+    });
+    root.appendChild(meta);
+
+    var startWrap = document.createElement('div'); startWrap.className='stepnav';
+    startWrap.innerHTML = '<span class="spacer"></span>';
+    var startBtn = document.createElement('button'); startBtn.className='btn primary'; startBtn.type='button';
+    startBtn.textContent = 'RFP 확인부터 시작 →';
+    startBtn.addEventListener('click', function(){ goTo('rfp'); });
+    startWrap.appendChild(startBtn);
+    root.appendChild(startWrap);
+  }
+
+  /* ---------------- render: summary ---------------- */
+  function compiledText(){
+    var lines = [];
+    lines.push('VRIEF — 한 장 요약');
+    lines.push('='.repeat(38));
+    var proj = state['rfp_project'];
+    lines.push('과제: ' + (proj && proj.trim() ? proj.trim() : '(미입력)'));
+    lines.push('');
+
+    function section(title, items){
+      lines.push('── ' + title + ' ' + '─'.repeat(Math.max(0, 30-title.length)));
+      var any=false;
+      items.forEach(function(it){
+        var v = state[it.id];
+        if(v && String(v).trim()){ lines.push('· ' + it.label); lines.push('  ' + String(v).trim().replace(/\n/g,'\n  ')); any=true; }
+      });
+      if(!any) lines.push('(입력된 내용 없음)');
+      lines.push('');
+    }
+
+    section('RFP', itemsOf(byId('rfp')).filter(function(i){return i.type==='text';}));
+    section('Step 1. 조사 분석', itemsOf(byId('step1')).filter(function(i){return i.type==='text';}));
+    section('Step 2. 가설 검증', itemsOf(byId('step2')).filter(function(i){return i.type==='text';}));
+    section('Step 3. 전략 수립', itemsOf(byId('step3')).filter(function(i){return i.type==='text';}));
+
+    return lines.join('\n');
+  }
+
+  function renderSummary(root){
+    renderStageHeader(byId('summary'), root);
+
+    var op = overallProgress();
+    var ringRow = document.createElement('div'); ringRow.className='ring-row';
+    ringRow.innerHTML =
+      '<div class="ring" style="--p:'+op+'"><div class="hole">'+op+'%</div></div>' +
+      '<div class="stagebars" id="stagebars"></div>';
+    root.appendChild(ringRow);
+
+    var bars = ringRow.querySelector('#stagebars');
+    FILLABLE_STAGE_IDS.concat(['proposal']).filter(function(v,i,a){return a.indexOf(v)===i;}).forEach(function(id){
+      var stage = byId(id);
+      var p = stageProgress(stage);
+      var row = document.createElement('div'); row.className='stagebar-row';
+      row.innerHTML =
+        '<span class="lbl">'+stage.navLabel+'</span>' +
+        '<span class="stagebar-track"><i style="width:'+p.pct+'%"></i></span>' +
+        '<span class="pctnum">'+p.pct+'%</span>';
+      bars.appendChild(row);
+    });
+
+    // missing items
+    var missing = [];
+    FILLABLE_STAGE_IDS.forEach(function(sid){
+      var stage = byId(sid);
+      itemsOf(stage).forEach(function(it){
+        var v = state[it.id];
+        var empty = it.type==='text' ? !(v && String(v).trim()) : !v;
+        if(empty) missing.push(stage.navLabel+' · '+it.label);
+      });
+    });
+    if(missing.length){
+      var mcard = document.createElement('div'); mcard.className='card';
+      mcard.innerHTML = '<h3>아직 비어있는 항목 ('+missing.length+')</h3>';
+      var list = document.createElement('div'); list.className='missing-list';
+      missing.slice(0,12).forEach(function(m){ var d=document.createElement('div'); d.textContent='· '+m; list.appendChild(d); });
+      if(missing.length>12){ var more=document.createElement('div'); more.textContent='… 외 '+(missing.length-12)+'개'; list.appendChild(more); }
+      mcard.appendChild(list);
+      root.appendChild(mcard);
+    }
+
+    var doc = document.createElement('div'); doc.className='doc';
+    doc.innerHTML = '<div class="doc-head"><span>Vrief One-pager</span></div>';
+    var pre = document.createElement('pre'); pre.id='compiledPre'; pre.textContent = compiledText();
+    doc.appendChild(pre);
+    root.appendChild(doc);
+
+    var dlWrap = document.createElement('div'); dlWrap.className='stepnav'; dlWrap.style.marginBottom='30px';
+    var dlBtn = document.createElement('button'); dlBtn.className='btn'; dlBtn.type='button'; dlBtn.textContent='텍스트로 다운로드 (.txt)';
+    dlBtn.addEventListener('click', function(){
+      var blob = new Blob([compiledText()], {type:'text/plain;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vrief-summary.txt';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    });
+    var printBtn = document.createElement('button'); printBtn.className='btn'; printBtn.type='button'; printBtn.textContent='인쇄';
+    printBtn.addEventListener('click', function(){ window.print(); });
+    dlWrap.appendChild(dlBtn); dlWrap.appendChild(printBtn);
+    root.appendChild(dlWrap);
+
+    var pcard = document.createElement('div'); pcard.className='card';
+    pcard.innerHTML = '<h3>MAD Vrief Principle</h3><div class="card-hint">양식을 채우는 게 중요한 게 아니라, 전문가답게 사고하는 훈련입니다.</div>';
+    var plist = document.createElement('div'); plist.className='principles';
+    PRINCIPLES.forEach(function(p){
+      var el = document.createElement('div'); el.className='principle';
+      el.innerHTML = '<span class="num">'+p.n+'</span><span class="txt"><b>'+p.t+'</b><span>'+p.d+'</span></span>';
+      plist.appendChild(el);
+    });
+    pcard.appendChild(plist);
+    root.appendChild(pcard);
+  }
+
+  /* ---------------- main render ---------------- */
+  function render(){
+    var root = document.getElementById('stageRoot');
+    root.innerHTML = '';
+    var stage = byId(current);
+
+    if(stage.kind==='intro'){
+      renderIntro(root);
+    } else if(stage.kind==='summary'){
+      renderSummary(root);
+      renderStepNav(stage, root);
+    } else {
+      renderStageHeader(stage, root);
+      stage.blocks.forEach(function(block){
+        if(block.type==='text') root.appendChild(makeTextBlock(block));
+        else if(block.type==='checklist') root.appendChild(makeChecklistBlock(block));
+        else if(block.type==='note') root.appendChild(makeNoteBlock(block));
+      });
+      renderStepNav(stage, root);
+    }
+
+    var foot = document.createElement('div'); foot.className='footer-note';
+    foot.textContent = 'VRIEF WORKSHOP · MADLeague × Ten:One™ Universe';
+    root.appendChild(foot);
+
+    renderRail();
+    window.scrollTo(0,0);
+  }
+
+  function goTo(id){ current = id; render(); }
+
+  document.getElementById('mSelect').addEventListener('change', function(e){ goTo(e.target.value); });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(confirm('입력한 모든 내용을 초기화할까요? 되돌릴 수 없습니다.')){
+      state = {}; save(); goTo('intro');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
