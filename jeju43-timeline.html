@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 4·3 연대기와 최근 뉴스</title>
+<style>
+  :root{
+    --ink:#1B1E27;
+    --ink-soft:#4B4F5C;
+    --ink-faint:#8A8D99;
+    --bg:#F7F7F4;
+    --surface:#FFFFFF;
+    --surface-2:#EFEEE9;
+    --border:#DEDCD3;
+    --accent:#5B6E8C;
+    --accent-ink:#3E4C63;
+    --accent-soft:#E7ECF3;
+    --danger:#A34438;
+    --danger-soft:#F4E2DE;
+    --turn:#8C5B3F;
+    --turn-soft:#F1E6DC;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px -12px rgba(20,20,30,.18);
+    --font-display: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    --font-kr: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#ECEAE2; --ink-soft:#B7B9C4; --ink-faint:#6E7285;
+      --bg:#14161F; --surface:#1B1E2B; --surface-2:#232739; --border:#333850;
+      --accent:#8FA6CC; --accent-ink:#C7D4EA; --accent-soft:#232C3E;
+      --danger:#D97A6C; --danger-soft:#3A211E;
+      --turn:#D6A57C; --turn-soft:#33291D;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -14px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#ECEAE2; --ink-soft:#B7B9C4; --ink-faint:#6E7285;
+    --bg:#14161F; --surface:#1B1E2B; --surface-2:#232739; --border:#333850;
+    --accent:#8FA6CC; --accent-ink:#C7D4EA; --accent-soft:#232C3E;
+    --danger:#D97A6C; --danger-soft:#3A211E;
+    --turn:#D6A57C; --turn-soft:#33291D;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -14px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"]{
+    --ink:#1B1E27; --ink-soft:#4B4F5C; --ink-faint:#8A8D99;
+    --bg:#F7F7F4; --surface:#FFFFFF; --surface-2:#EFEEE9; --border:#DEDCD3;
+    --accent:#5B6E8C; --accent-ink:#3E4C63; --accent-soft:#E7ECF3;
+    --danger:#A34438; --danger-soft:#F4E2DE;
+    --turn:#8C5B3F; --turn-soft:#F1E6DC;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px -12px rgba(20,20,30,.18);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--font-kr);
+    font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+  main{ max-width:800px; margin:0 auto; padding:56px 24px 100px; }
+  @media (max-width:600px){ main{ padding:36px 16px 70px; } }
+
+  .eyebrow{ font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-ink); }
+  h1,h2,h3{ font-family:var(--font-display); text-wrap:balance; margin:0; }
+
+  header.top{ margin-bottom:40px; }
+  header.top .eyebrow{ display:block; margin-bottom:12px; }
+  header.top h1{ font-size:clamp(28px,5vw,40px); font-weight:400; line-height:1.3; }
+  header.top .lede{ margin-top:14px; color:var(--ink-soft); font-size:15.5px; max-width:62ch; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin:26px 0; }
+  @media (max-width:560px){ .stat-grid{ grid-template-columns:repeat(2,1fr); } }
+  .stat-cell{ background:var(--surface); padding:16px 14px; }
+  .stat-cell .k{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; }
+  .stat-cell .v{ font-size:15px; margin-top:5px; font-weight:700; }
+
+  nav.toc{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin-bottom:36px; box-shadow:var(--shadow); }
+  nav.toc .eyebrow{ display:block; margin-bottom:10px; }
+  nav.toc ol{ margin:0; padding-left:20px; columns:2; column-gap:24px; font-size:13.5px; }
+  @media (max-width:560px){ nav.toc ol{ columns:1; } }
+  nav.toc li{ margin-bottom:6px; break-inside:avoid; }
+  nav.toc a{ color:var(--ink-soft); text-decoration:none; }
+  nav.toc a:hover{ color:var(--accent-ink); text-decoration:underline; }
+
+  section{ margin-bottom:52px; }
+  section > h2{ font-size:24px; font-weight:400; margin-bottom:6px; }
+  section > .sec-sub{ color:var(--ink-soft); font-size:14px; margin-bottom:22px; max-width:62ch; }
+
+  /* ---- timeline ---- */
+  .timeline{ position:relative; padding-left:28px; }
+  .timeline::before{ content:""; position:absolute; left:6px; top:6px; bottom:6px; width:1.5px; background:var(--border); }
+  .tl-item{ position:relative; padding-bottom:26px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-item::before{ content:""; position:absolute; left:-28px; top:4px; width:13px; height:13px; border-radius:50%; background:var(--surface); border:2px solid var(--accent); }
+  .tl-item.turn::before{ background:var(--turn); border-color:var(--turn); box-shadow:0 0 0 3px var(--turn-soft); }
+  .tl-date{ font-family:var(--font-mono); font-size:12px; color:var(--accent-ink); letter-spacing:.02em; margin-bottom:4px; }
+  .tl-item.turn .tl-date{ color:var(--turn); font-weight:700; }
+  .tl-title{ font-size:15.5px; font-weight:700; margin-bottom:4px; }
+  .tl-body{ color:var(--ink-soft); font-size:13.8px; line-height:1.7; }
+  .tl-tag{ display:inline-block; font-family:var(--font-mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--turn); background:var(--turn-soft); border-radius:999px; padding:2px 9px; margin-bottom:6px; }
+
+  /* ---- turning point cards ---- */
+  .turn-grid{ display:flex; flex-direction:column; gap:12px; }
+  .turn-card{ display:flex; gap:16px; border:1px solid var(--border); border-left:3px solid var(--turn); border-radius:8px; padding:16px 18px; background:var(--surface); box-shadow:var(--shadow); }
+  .turn-card .num{ font-family:var(--font-display); font-style:italic; font-size:22px; color:var(--turn); flex-shrink:0; width:28px; }
+  .turn-card .txt b{ display:block; font-size:14.5px; margin-bottom:3px; }
+  .turn-card .txt span{ font-size:13px; color:var(--ink-soft); line-height:1.6; }
+
+  /* ---- news cards ---- */
+  .news-list{ display:flex; flex-direction:column; gap:10px; }
+  .news-card{ border:1px solid var(--border); border-radius:8px; padding:14px 16px; background:var(--surface); }
+  .news-card .date{ font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); }
+  .news-card h4{ font-family:var(--font-kr); font-size:14.5px; font-weight:700; margin:4px 0 4px; }
+  .news-card p{ margin:0; font-size:13.3px; color:var(--ink-soft); line-height:1.65; }
+  .news-card a{ color:var(--accent-ink); }
+
+  .divider{ display:flex; align-items:center; gap:10px; color:var(--ink-faint); font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; margin:6px 0 20px; }
+  .divider::before, .divider::after{ content:""; flex:1; height:1px; background:var(--border); }
+
+  .callout{ background:var(--accent-soft); border-radius:10px; padding:16px 20px; margin-top:8px; }
+  .callout .eyebrow{ display:block; margin-bottom:6px; }
+  .callout p{ margin:0; font-size:13.5px; color:var(--ink); line-height:1.7; }
+  .callout p + p{ margin-top:8px; }
+
+  .quote{ font-family:var(--font-display); font-style:italic; font-size:18px; line-height:1.6; color:var(--ink); border-left:2px solid var(--turn); padding-left:18px; margin:22px 0; }
+  .quote cite{ display:block; font-family:var(--font-mono); font-style:normal; font-size:11px; color:var(--ink-faint); margin-top:8px; letter-spacing:.04em; }
+
+  .sources{ font-size:12.5px; color:var(--ink-soft); }
+  .sources ol{ padding-left:20px; margin:0; }
+  .sources li{ margin-bottom:6px; }
+  .sources a{ color:var(--accent-ink); word-break:break-all; }
+
+  footer.foot{ text-align:center; font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); margin-top:40px; letter-spacing:.03em; }
+</style>
+</head>
+<body>
+<main>
+
+  <header class="top">
+    <span class="eyebrow">제주 4·3 사건 · 연대기와 최근 동향</span>
+    <h1>1947년의 총성에서 2026년의 법정까지</h1>
+    <div class="lede">1947년 3월 1일부터 1954년 9월 21일까지 제주에서 벌어진 국가 폭력과, 이후 70여 년에 걸친 진상규명·명예회복·배상의 흐름을 큰 굴곡(변곡점) 중심으로 정리했다. 하단에는 2023~2026년의 최근 뉴스를 별도로 모았다.</div>
+  </header>
+
+  <div class="stat-grid">
+    <div class="stat-cell"><div class="k">사건 기간</div><div class="v">1947.3.1 ~ 1954.9.21</div></div>
+    <div class="stat-cell"><div class="k">추정 희생자</div><div class="v">약 25,000~30,000명</div></div>
+    <div class="stat-cell"><div class="k">소실 마을</div><div class="v">약 300여 개</div></div>
+    <div class="stat-cell"><div class="k">진상규명 소요</div><div class="v">약 52년 (1948→2000)</div></div>
+  </div>
+
+  <nav class="toc">
+    <span class="eyebrow">목차</span>
+    <ol>
+      <li><a href="#origin">1. 발단과 학살 (1947–1954)</a></li>
+      <li><a href="#silence">2. 침묵의 시대 (1954–1987)</a></li>
+      <li><a href="#truth">3. 진상규명과 국가 사과 (1987–2014)</a></li>
+      <li><a href="#redress">4. 배·보상과 재심 (2014–2026)</a></li>
+      <li><a href="#turns">5. 6개의 변곡점</a></li>
+      <li><a href="#news">6. 최근 뉴스 (2023–2026)</a></li>
+      <li><a href="#sources">7. 참고 출처</a></li>
+    </ol>
+  </nav>
+
+  <section id="origin">
+    <h2>1. 발단과 학살 (1947–1954)</h2>
+    <div class="sec-sub">단독선거 반대 시위에서 무장봉기, 초토화 작전에 이르는 유혈의 7년.</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">1947.03.01</div>
+        <div class="tl-title">3·1절 발포 사건</div>
+        <div class="tl-body">남한 단독선거(단선·단정)에 반대하는 3·1절 기념 시위에 경찰이 발포, 6명이 사망하고 8명이 중상을 입었다. 이후 이어진 민관 총파업 진압 과정에서 도민에 대한 검거·고문이 이어지며 갈등이 격화됐다.</div>
+      </div>
+      <div class="tl-item turn">
+        <span class="tl-tag">변곡점 1</span>
+        <div class="tl-date">1948.04.03</div>
+        <div class="tl-title">무장봉기 발발</div>
+        <div class="tl-body">남로당 제주도당 무장대가 경찰지서와 우익 청년단체(서북청년단 등)를 습격하며 봉기가 시작됐다. 사건의 공식 명칭인 '4·3'의 기점이다.</div>
+      </div>
+      <div class="tl-item turn">
+        <span class="tl-tag">변곡점 2</span>
+        <div class="tl-date">1948.11.17 ~</div>
+        <div class="tl-title">계엄령 선포와 초토화 작전</div>
+        <div class="tl-body">제주 전역에 계엄령이 선포되고 중산간 마을 전체를 불태우는 초토화 작전이 전개됐다. 이 시기에 민간인 희생이 집중적으로 발생했으며, 4·3 전체 희생자의 상당수가 이 몇 달 사이에 발생한 것으로 추정된다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">1948.12.31</div>
+        <div class="tl-title">계엄령 해제</div>
+        <div class="tl-body">계엄령은 해제됐지만 진압 작전은 계속됐다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">1949.03 ~ 06</div>
+        <div class="tl-title">무장대 사실상 궤멸</div>
+        <div class="tl-body">제주도지구 전투사령부가 설치되고, 5월 10일 재선거가 치러졌다. 6월에는 무장대 총책 이덕구가 사살되며 무장 조직은 사실상 와해됐다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">1950</div>
+        <div class="tl-title">한국전쟁과 예비검속 학살</div>
+        <div class="tl-body">한국전쟁 발발 직후 전국적 예비검속 국면에서 4·3 관련자로 지목된 약 3,000여 명이 재판 없이 즉결처분됐다.</div>
+      </div>
+      <div class="tl-item turn">
+        <span class="tl-tag">변곡점 3</span>
+        <div class="tl-date">1954.09.21</div>
+        <div class="tl-title">한라산 금족(禁足) 지역 전면 개방 — 사건의 공식 종료</div>
+        <div class="tl-body">한라산 통행이 전면 허용되며 7년 7개월에 걸친 사건이 공식적으로 마무리됐다. 이후 오랫동안 이 사건은 공적 담론에서 사라진다.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="silence">
+    <h2>2. 침묵의 시대 (1954–1987)</h2>
+    <div class="sec-sub">레드 콤플렉스 속에 30여 년간 공적 언급이 금기시된 시기.</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">1950s–1980s</div>
+        <div class="tl-title">'말할 수 없는 사건'</div>
+        <div class="tl-body">반공 이데올로기 아래 4·3은 '공산 폭동'으로만 규정됐고, 유족들은 연좌제 등의 불이익을 우려해 피해 사실을 말하지 못했다. 제주 사회 전체가 오랫동안 침묵을 강요받았다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">1978</div>
+        <div class="tl-title">현기영, 소설 「순이삼촌」 발표</div>
+        <div class="tl-body">4·3을 정면으로 다룬 문학작품이 발표되며 금기에 균열이 생기기 시작했다.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="truth">
+    <h2>3. 진상규명과 국가 사과 (1987–2014)</h2>
+    <div class="sec-sub">민주화 이후 유족·시민사회의 요구가 특별법 제정과 대통령 사과로 이어진 시기.</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">1987 이후</div>
+        <div class="tl-title">진상규명 운동의 시작</div>
+        <div class="tl-body">민주화 이후 유족회 결성, 위령제 개최, 학술 연구 등이 이어지며 진상규명 운동이 본격화됐다.</div>
+      </div>
+      <div class="tl-item turn">
+        <span class="tl-tag">변곡점 4</span>
+        <div class="tl-date">2000.01.12</div>
+        <div class="tl-title">4·3특별법 제정</div>
+        <div class="tl-body">「제주4·3사건 진상규명 및 희생자 명예회복에 관한 특별법」이 제정되며 국가 차원의 진상조사가 시작됐다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2003.10.15</div>
+        <div class="tl-title">정부 진상조사보고서 확정</div>
+        <div class="tl-body">4·3위원회가 작성한 진상조사보고서가 노무현 정부에서 채택됐다.</div>
+      </div>
+      <div class="tl-item turn">
+        <span class="tl-tag">변곡점 5</span>
+        <div class="tl-date">2003.10.31</div>
+        <div class="tl-title">노무현 대통령, 국가 차원 공식 사과</div>
+        <div class="tl-body">노무현 대통령이 진상조사위원회 건의를 받아들여 "국가권력에 의한 대규모 희생"이었음을 인정하고 제주도민에게 공식 사과했다. 국가 책임을 공식 인정한 최초의 순간이다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2006</div>
+        <div class="tl-title">현직 대통령 첫 위령제 참석</div>
+        <div class="tl-body">노무현 대통령이 4·3 위령제에 현직 대통령으로는 처음 참석했다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2014.01–03</div>
+        <div class="tl-title">4·3 희생자 추념일, 국가기념일로 지정</div>
+        <div class="tl-body">박근혜 정부에서 국무회의 의결을 거쳐 4월 3일이 국가기념일로 지정됐다. 이로써 4·3 추념은 매년 정부가 주관하는 공식 행사가 됐다.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="redress">
+    <h2>4. 배·보상과 재심 (2014–2026)</h2>
+    <div class="sec-sub">명예회복을 넘어 실질적 국가배상과 사법적 재심으로 이어진 국면. 동시에 왜곡·폄훼를 둘러싼 갈등도 병행됐다.</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">2018.04.03</div>
+        <div class="tl-title">70주년 추념식</div>
+        <div class="tl-body">문재인 대통령이 추념사에서 "이념의 이름으로 희생당한" 도민들에게 위로를 전했다.</div>
+      </div>
+      <div class="tl-item turn">
+        <span class="tl-tag">변곡점 6</span>
+        <div class="tl-date">2021.12.09</div>
+        <div class="tl-title">4·3특별법 전부개정 — 배·보상 및 직권재심 근거 마련</div>
+        <div class="tl-body">국회가 특별법 개정안을 통과시켜 희생자 1인당 균등 9천만 원의 국가 보상금 지급 근거와, 수형인에 대한 직권재심 규정을 마련했다. 2000년 특별법이 '진상규명·명예회복' 단계였다면, 이 개정은 '실질적 배상·사법적 구제' 단계로의 전환점이다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2022 ~ 현재</div>
+        <div class="tl-title">보상금 지급 개시, 2026년까지 연장</div>
+        <div class="tl-body">2022년부터 사망·행방불명 희생자에 대한 보상금 지급이 시작됐고, 후유장해·수형 희생자도 순차 지급 대상에 포함됐다. 보상 업무 기간은 2026년 12월 31일까지 연장됐다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2019 ~ 2025</div>
+        <div class="tl-title">직권재심을 통한 대규모 무죄 확정</div>
+        <div class="tl-body">군사재판·일반재판 수형인에 대한 직권재심이 이어져 2,000명이 넘는 인원이 무죄를 확정받았다. 2025년 기준 재심 청구 누적 2,171명(그해 신규 199명)에 이른다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2023.03</div>
+        <div class="tl-title">극우 정당 현수막 논란</div>
+        <div class="tl-body">일부 군소 정당이 "4·3은 김일성·남로당이 일으킨 공산폭동"이라는 내용의 현수막을 제주 곳곳에 게시해 논란이 일었다. 진상규명 이후에도 역사 왜곡 시도가 반복되고 있음을 보여준 사례다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2022–2024</div>
+        <div class="tl-title">교육과정·교과서 서술 논란</div>
+        <div class="tl-body">2022 개정 교육과정에서 4·3이 학습요소에서 제외됐다는 논란, 2024년 일부 한국사 교과서가 4·3 진압 대상을 '반란군'으로 서술한 것에 대한 비판이 이어졌다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2026.02.10</div>
+        <div class="tl-title">제주지방법원, 40명 일괄 재심 무죄</div>
+        <div class="tl-body">일반재판 수형인 40명과 재심 청구 1건에 대해 전원 무죄가 선고됐다. 같은 날 오후에는 1947년 포고령 위반으로 벌금형을 받은 고(故) 신두원 씨에 대해서도 아들의 재심 청구로 무죄가 선고됐다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2026.03.29–30</div>
+        <div class="tl-title">이재명 대통령, 유족 오찬 및 공소시효 폐지 재추진 발언</div>
+        <div class="tl-body">이재명 대통령이 4·3평화공원을 참배하고 유족과 오찬을 함께 하며 "4·3 왜곡·폄훼에 엄정 대응하고 제도 개선으로 명예를 지키겠다"고 밝혔다. 아울러 윤석열 정부에서 거부권이 행사됐던 '국가폭력 범죄 공소시효 폐지' 법안의 재입법을 추진하겠다고 약속했다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2026.05.01</div>
+        <div class="tl-title">헌법재판소, 사후양자의 형사보상 청구권 인정</div>
+        <div class="tl-body">헌재는 재심에서 무죄가 확정된 4·3 피해자의 '사후양자'도 형사보상을 청구할 수 있다며, 관련 특별법 조항에 합헌 결정을 내렸다.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="turns">
+    <h2>5. 6개의 변곡점으로 보는 큰 흐름</h2>
+    <div class="sec-sub">78년의 시간을 관통하는 흐름은 '학살 → 침묵 → 진상규명 → 사과 → 배상 → (현재진행형) 책임 규명'으로 요약된다.</div>
+    <div class="turn-grid">
+      <div class="turn-card"><span class="num">1</span><span class="txt"><b>1948.4.3 — 무장봉기</b><span>단선·단정 반대 시위 진압 갈등이 무력 충돌로 전환된 시작점.</span></span></div>
+      <div class="turn-card"><span class="num">2</span><span class="txt"><b>1948.11 — 초토화 작전</b><span>계엄령 아래 중산간 마을 전체가 불타며 학살이 정점에 이른 국면.</span></span></div>
+      <div class="turn-card"><span class="num">3</span><span class="txt"><b>2000 — 4·3특별법 제정</b><span>사건 종료로부터 46년, 국가가 처음으로 진상조사에 나선 전환점.</span></span></div>
+      <div class="turn-card"><span class="num">4</span><span class="txt"><b>2003 — 노무현 대통령 공식 사과</b><span>국가 책임을 공식 인정한 최초의 순간. 이후 추념·기념 제도화의 토대가 됐다.</span></span></div>
+      <div class="turn-card"><span class="num">5</span><span class="txt"><b>2021 — 특별법 전부개정</b><span>'명예회복'에서 '국가배상·직권재심'으로 국면이 전환된 실질적 분기점.</span></span></div>
+      <div class="turn-card"><span class="num">6</span><span class="txt"><b>2023~2026 — 왜곡 논란과 책임 규명의 병행</b><span>배상·재심이 진행되는 동시에 역사 왜곡 시도가 반복되며, 정부는 공소시효 폐지 등 가해 책임 규명으로 초점을 넓히고 있다.</span></span></div>
+    </div>
+    <div class="quote">
+      "언젠가 이 비석에 제주 4·3의 이름을 새겨 반듯이 세우리라."
+      <cite>— 제주4·3평화공원 백비(白碑) 비문. 진실이 아직 다 밝혀지지 않았음을 상징한다.</cite>
+    </div>
+  </section>
+
+  <section id="news">
+    <h2>6. 최근 뉴스 (2023–2026)</h2>
+    <div class="sec-sub">2026년 8월 현재까지 확인되는 주요 이슈를 시간순으로 정리했다.</div>
+    <div class="news-list">
+      <div class="news-card">
+        <div class="date">2023.03</div>
+        <h4>극우 정당의 "공산폭동" 현수막 게시 논란</h4>
+        <p>일부 군소 정당이 4·3을 폄훼하는 내용의 현수막을 게시하며 유족과 시민사회의 강한 반발을 샀다.</p>
+      </div>
+      <div class="news-card">
+        <div class="date">2024</div>
+        <h4>한국사 교과서 "반란군" 표현 논란</h4>
+        <p>일부 교과서가 4·3·여순사건 진압 대상을 '반란군'으로 서술해, 사건의 본질(단정 반대·통일정부 수립 요구)을 왜곡한다는 비판이 제기됐다.</p>
+      </div>
+      <div class="news-card">
+        <div class="date">2025</div>
+        <h4>재심 청구 누적 2,171명</h4>
+        <p>4·3 관련 유죄 판결에 대한 재심 청구가 계속 이어지고 있으며, 2025년 한 해만 199건이 새로 접수됐다.</p>
+      </div>
+      <div class="news-card">
+        <div class="date">2026.02.10</div>
+        <h4>제주지법, 일반재판 수형인 40명 등 일괄 무죄</h4>
+        <p>일반재판 수형인 40명과 신두원 씨 재심 청구 등에 대해 전원 무죄가 선고돼, 최대 16억 원대 형사보상 결정으로 이어졌다.</p>
+      </div>
+      <div class="news-card">
+        <div class="date">2026.03.29–30</div>
+        <h4>이재명 대통령, 4·3평화공원 참배·유족 오찬</h4>
+        <p>"4·3 왜곡·폄훼에 엄정 대응하겠다"며, 윤석열 정부에서 거부권이 행사된 '국가폭력 범죄 공소시효 폐지' 법안의 재입법을 추진하겠다고 밝혔다.</p>
+      </div>
+      <div class="news-card">
+        <div class="date">2026.05.01</div>
+        <h4>헌재, 사후양자 형사보상 청구권 합헌 결정</h4>
+        <p>재심 무죄가 확정된 4·3 피해자의 사후양자도 형사보상을 받을 수 있다고 판단, 관련 특별법 조항에 합헌 결정을 내렸다.</p>
+      </div>
+    </div>
+    <div class="divider">해석</div>
+    <div class="callout">
+      <span class="eyebrow">흐름 읽기</span>
+      <p>2021년 특별법 전부개정 이후 배·보상과 직권재심이라는 '제도적 구제'는 상당히 진척된 반면, 역사 왜곡·폄훼를 둘러싼 논쟁은 오히려 반복·격화되는 양상이다.</p>
+      <p>2026년 들어서는 피해자 구제(보상·형사보상 범위 확대)와 가해 책임 규명(공소시효 폐지 재추진)이 동시에 진행되는 것이 특징으로, 4·3 문제 해결의 무게중심이 '희생자 명예회복'에서 '국가폭력 책임자 규명'으로 옮겨가는 신호로 읽힌다.</p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <h2>7. 참고 출처</h2>
+    <div class="sources">
+      <ol>
+        <li><a href="https://ko.wikipedia.org/wiki/%EC%A0%9C%EC%A3%BC_4%C2%B73_%EC%82%AC%EA%B1%B4" target="_blank" rel="noopener">위키백과 — 제주 4·3 사건</a></li>
+        <li><a href="https://contents.history.go.kr/mobile/kc/view.do?levelId=kc_i503000&code=kc_age_50" target="_blank" rel="noopener">우리역사넷 — 제주 4·3 사건</a></li>
+        <li><a href="https://www.jejudarktours.org/ko/about-jeju-april-3rd-uprising-and-massacre/" target="_blank" rel="noopener">제주다크투어 — 4·3 소개</a></li>
+        <li><a href="http://www.jejusori.net/news/articleView.html?idxno=53" target="_blank" rel="noopener">제주의소리 — 노무현 대통령 4·3 사과 전문</a></li>
+        <li><a href="https://www.korea.kr/news/policyNewsView.do?newsId=148897668" target="_blank" rel="noopener">대한민국 정책브리핑 — 4·3특별법 국무회의 통과, 희생자 9천만 원 지급</a></li>
+        <li><a href="https://v.daum.net/v/20211209162410240" target="_blank" rel="noopener">다음뉴스 — 4·3특별법 개정안 국회 통과</a></li>
+        <li><a href="https://overseas.mofa.go.kr/jp-osaka-ko/brd/m_20878/view.do?seq=1344888" target="_blank" rel="noopener">주오사카 대한민국 총영사관 — 4·3 보상 업무 기간 연장 안내</a></li>
+        <li><a href="https://www.newsis.com/view/NISX20260501_0003614308" target="_blank" rel="noopener">뉴시스 — 헌재, 재심 무죄 확정 4·3 피해자 사후양자 형사보상 인정</a></li>
+        <li><a href="https://jejumbc.com/article/2aYUoDNHdcZdCQTEAPDtG" target="_blank" rel="noopener">제주MBC — 4·3 수형인 직권재심 2,033명 무죄</a></li>
+        <li><a href="https://www.insight.co.kr/news/561492" target="_blank" rel="noopener">인사이트 — 4·3 희생자 40명 재심 무죄 확정, 최대 16억 형사보상</a></li>
+        <li><a href="http://www.jejunews.com/news/articleView.html?idxno=1636461" target="_blank" rel="noopener">제주일보 — 4·3희생자 추념일 국가기념일 지정</a></li>
+        <li><a href="https://www.korea.kr/news/policyNewsView.do?newsId=148849427" target="_blank" rel="noopener">대한민국 정책브리핑 — 문재인 대통령 70주기 4·3 추념사 전문</a></li>
+        <li><a href="https://www.jejusori.net/news/articleView.html?idxno=409727" target="_blank" rel="noopener">제주의소리 — 윤석열 정부 4·3 교과서 배제 논란</a></li>
+        <li><a href="https://imnews.imbc.com/replay/2024/nwdesk/article/6632931_36515.html" target="_blank" rel="noopener">MBC뉴스데스크 — 4·3·여순사건 "반란군" 표현 교과서 논란</a></li>
+        <li><a href="https://news.ikbc.co.kr/article/view/kbc202603290019" target="_blank" rel="noopener">광주방송 — 이재명 대통령 "4·3 왜곡·폄훼에 엄정 대응"</a></li>
+        <li><a href="https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003219693" target="_blank" rel="noopener">오마이뉴스 — 이재명 대통령, 유족에 공소시효 폐지 약속</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="foot">정리 기준일 2026-08-21 · 향후 재판·입법 진행에 따라 내용이 갱신될 수 있음</footer>
+
+</main>
+</body>
+</html>
